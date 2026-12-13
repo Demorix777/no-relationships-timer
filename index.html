@@ -24,6 +24,7 @@
   @keyframes b{50%{opacity:.4}}
   #mute{position:fixed;right:16px;bottom:16px;z-index:5;background:none;border:1px solid #444;color:#888;font:inherit;padding:6px 12px;cursor:pointer}
 
+  #pub{position:fixed;left:16px;bottom:16px;z-index:5;background:none;border:1px solid #444;color:#888;font:inherit;padding:6px 12px;cursor:pointer}
   #ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}
   #ov.on{display:flex}
   #pn{width:min(860px,100%);max-height:94vh;background:#0c0c0c;border:1px solid #333;display:flex;flex-direction:column;text-align:left;position:relative}
@@ -71,6 +72,7 @@
 <div id="gate">[ НАЖМИ ]</div>
 <h1 id="h"></h1>
 <div class="timer" id="timer"></div>
+<button id="pub">ачивки</button>
 <button id="mute">звук: вкл</button>
 <audio id="a" src="chasy_009.mp3" loop preload="auto"></audio>
 
@@ -248,7 +250,11 @@ const defaults=()=>({start:DEFAULT_START,mode:"single",relStart:null,records:[],
   sliders:[10,10,10,10,10,10],toggles:[0,0,0,0],status:"wait"});
 let st;
 try{st=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){st=defaults();}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+// сохраняем только из открытой (по паролю) панели; посетители видят общий state.json
+const save=()=>{if(!unlocked)return;try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+if(!localStorage.getItem(KEY)){
+  fetch("state.json?"+Date.now()).then(r=>r.ok?r.json():null).then(j=>{if(j){st=Object.assign(defaults(),j);renderHeader();}}).catch(()=>{});
+}
 const chance=()=>{
   const avg=st.sliders.reduce((a,b)=>a+b,0)/st.sliders.length;
   const tg=st.toggles.reduce((a,v,i)=>a+(v?TOGGLES[i][2]:0),0);
@@ -296,7 +302,7 @@ mute.onclick=()=>{a.muted=!a.muted;mute.textContent="звук: "+(a.muted?"вы�
 const ov=document.getElementById("ov"),login=document.getElementById("login"),
       pw=document.getElementById("pw"),main=document.getElementById("main"),
       tabsEl=document.getElementById("tabs"),bodyEl=document.getElementById("body");
-let unlocked=false,tab="ach",seq=0,timer1=null;
+var unlocked=false;let tab="ach",seq=0,timer1=null;
 
 addEventListener("keydown",e=>{
   if(ov.classList.contains("on")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
@@ -322,6 +328,8 @@ function showMain(){
   clearInterval(timer1);timer1=setInterval(()=>{if(tab==="ach"||tab==="rec")render(true);},1000);
 }
 const TABS=[["ach","Ачивки"],["chance","Шансы"],["rec","Прошлые рекорды"],["ctl","Управление"]];
+document.getElementById("pub").onclick=()=>{unlocked=false;tab="ach";ov.classList.add("on");login.style.display="none";main.style.display="flex";render();
+  clearInterval(timer1);timer1=setInterval(()=>render(true),1000);};
 
 function bestMs(){
   let b=0;st.records.forEach(r=>{b=Math.max(b,r.end-r.start);});
@@ -342,8 +350,8 @@ const fdate=t=>new Date(t).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:
 
 function render(soft){
   if(soft&&bodyEl.contains(document.activeElement)&&document.activeElement.type==="range")return;
-  checkAuto();
-  tabsEl.innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("");
+  if(unlocked)checkAuto();
+  tabsEl.innerHTML=(unlocked?TABS:TABS.slice(0,1)).map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("");
   const sc=bodyEl.scrollTop;
   bodyEl.innerHTML = tab==="ach"?renderAch():tab==="chance"?renderChance():tab==="rec"?renderRec():renderCtl();
   bodyEl.scrollTop=sc;
@@ -359,8 +367,8 @@ function renderAch(){
   });
   MAN_ACH.forEach(sec=>{
     mHtml+=`<h3>${sec.title}</h3>`;
-    sec.list.forEach(x=>{total++;const on=!!st.ach[x.auto||x.id];if(on)done++;
-      mHtml+=row(x.id,x.title,x.desc,on,!!x.auto,x.auto?"авто · сайт":"вручную");});
+    sec.list.forEach(x=>{total++;const on=!!st.ach[x.auto||x.id]||(x.auto==="search"&&st.status==="search")||(x.auto==="crack"&&chance()>50);if(on)done++;
+      mHtml+=row(x.id,x.title,x.desc,on,!!x.auto||!unlocked,x.auto?"авто · сайт":"вручную");});
   });
   return `<div class="sum">Получено: <b>${done} / ${total}</b> · ачивки по времени считаются по лучшему рекорду</div>${mHtml}${tHtml}`;
 }
@@ -394,11 +402,15 @@ function renderCtl(){
   `<button class="btn" data-act="rel">Я в отношениях (рекорд сохранится)</button>
    <button class="btn red" data-act="reset">Просто сбросить таймер (рекорд сохранится)</button>`}
   <div class="note">Текущий отсчёт: с ${fdate(rel?st.relStart:st.start)}</div>
+  <h3>Публикация</h3><button class="btn" data-act="export">Скачать state.json (для всех посетителей)</button>
+  <div class="note">Положи файл рядом с index.html в репозитории — тогда ачивки и рекорды увидят все.</div>
   <h3>Опасная зона</h3><button class="btn red" data-act="wipe">Стереть все данные</button>`;
 }
 function endStreak(){st.records.push({start:st.start,end:Date.now()});}
 bodyEl.addEventListener("click",e=>{
   const act=e.target.dataset&&e.target.dataset.act;if(!act)return;
+  if(act==="export"){const u=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:"application/json"}));
+    const l=document.createElement("a");l.href=u;l.download="state.json";l.click();return;}
   if(act==="status")st.status=st.status==="search"?"wait":"search";
   else if(act==="rel"){if(!confirm("Сохранить рекорд и перейти в режим «в отношениях»?"))return;endStreak();st.mode="relationship";st.relStart=Date.now();}
   else if(act==="reset"){if(!confirm("Сбросить таймер? Рекорд сохранится."))return;endStreak();st.start=Date.now();}
