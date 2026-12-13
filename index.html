@@ -72,7 +72,7 @@
 <div id="gate">[ НАЖМИ ]</div>
 <h1 id="h"></h1>
 <div class="timer" id="timer"></div>
-<button id="pub">ачивки и шансы</button>
+<button id="pub">ачивки, шансы, рекорды</button>
 <button id="mute">звук: вкл</button>
 <audio id="a" src="chasy_009.mp3" loop preload="auto"></audio>
 
@@ -351,7 +351,7 @@ const fdate=t=>new Date(t).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:
 function render(soft){
   if(soft&&bodyEl.contains(document.activeElement)&&document.activeElement.type==="range")return;
   if(unlocked)checkAuto();
-  tabsEl.innerHTML=(unlocked?TABS:TABS.slice(0,2)).map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("");
+  tabsEl.innerHTML=(unlocked?TABS:TABS.slice(0,3)).map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("");
   const sc=bodyEl.scrollTop;
   bodyEl.innerHTML = tab==="ach"?renderAch():tab==="chance"?renderChance():tab==="rec"?renderRec():renderCtl();
   bodyEl.scrollTop=sc;
