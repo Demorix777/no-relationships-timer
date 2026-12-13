@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>У МЕНЯ НИКОГДА НЕ БЫЛО ОТНОШЕНИЙ</title>
+<title>БЕЗ ОТНОШЕНИЙ</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:#050505;color:#e8e8e8;font-family:"Courier New",monospace;overflow:hidden}
-  body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:48px}
+  html,body{margin:0;height:100%;background:#050505;color:#e8e8e8;font-family:"Courier New",monospace}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:48px;overflow:hidden}
   body::after{content:"";position:fixed;inset:0;pointer-events:none;
     background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);
     box-shadow:inset 0 0 200px #000}
-  h1{margin:0;font-size:clamp(20px,3.6vw,44px);letter-spacing:.06em;line-height:1.3;font-weight:700;
-    text-shadow:0 0 12px rgba(255,40,40,.5)}
+  h1{margin:0;font-size:clamp(20px,3.6vw,44px);letter-spacing:.06em;line-height:1.3;font-weight:700;text-shadow:0 0 12px rgba(255,40,40,.5)}
   h1 span{color:#ff3b3b}
+  body.rel h1 span{color:#4ade80}
+  body.rel h1{text-shadow:0 0 12px rgba(74,222,128,.5)}
   .timer{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,28px)}
   .cell{min-width:clamp(80px,12vw,150px)}
   .num{font-size:clamp(34px,7vw,92px);font-weight:700;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 18px rgba(255,255,255,.35)}
@@ -21,45 +22,404 @@
   #gate{position:fixed;inset:0;z-index:10;background:#000;display:flex;align-items:center;justify-content:center;
     color:#888;font-size:20px;letter-spacing:.3em;cursor:pointer;animation:b 1.6s infinite}
   @keyframes b{50%{opacity:.4}}
-  #mute{position:fixed;right:16px;bottom:16px;z-index:5;background:none;border:1px solid #444;color:#888;
-    font:inherit;padding:6px 12px;cursor:pointer}
+  #mute{position:fixed;right:16px;bottom:16px;z-index:5;background:none;border:1px solid #444;color:#888;font:inherit;padding:6px 12px;cursor:pointer}
+
+  #ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}
+  #ov.on{display:flex}
+  #pn{width:min(860px,100%);max-height:94vh;background:#0c0c0c;border:1px solid #333;display:flex;flex-direction:column;text-align:left;position:relative}
+  #pn button,#pn input{font:inherit}
+  .x{position:absolute;right:10px;top:6px;background:none;border:0;color:#888;font-size:24px;cursor:pointer;z-index:2}
+  #login{padding:44px 28px;text-align:center}
+  #login input{background:#000;border:1px solid #555;color:#fff;padding:10px 12px;width:min(320px,100%);text-align:center}
+  #login p{color:#888;margin:0 0 14px}
+  #login.bad input{border-color:#f33;animation:sh .3s}
+  @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  #main{display:none;flex-direction:column;min-height:0}
+  .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid #333;padding-right:40px}
+  .tabs button{background:none;border:0;border-bottom:2px solid transparent;color:#888;padding:12px 16px;cursor:pointer}
+  .tabs button.on{color:#fff;border-color:#ff3b3b}
+  #body{padding:18px 20px;overflow:auto;min-height:0}
+  h3{margin:22px 0 8px;font-size:14px;color:#ff3b3b;letter-spacing:.05em}
+  h3:first-child{margin-top:0}
+  .sum{color:#aaa;margin-bottom:10px}
+  .ach{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border:1px solid #1f1f1f;margin-bottom:4px}
+  .ach.done{border-color:#2d5a3a;background:#0e1a12}
+  .ach input{margin-top:4px;accent-color:#4ade80;width:16px;height:16px;flex:none}
+  .ach b{display:block;font-size:14px}
+  .ach small{color:#888;font-size:12px}
+  .ach .tag{margin-left:auto;color:#555;font-size:11px;white-space:nowrap;padding-left:8px}
+  .row{margin:12px 0}
+  .row label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:4px}
+  .row input[type=range]{width:100%;accent-color:#ff3b3b}
+  .tg{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid #222;margin-bottom:6px;cursor:pointer}
+  .tg input{accent-color:#4ade80;margin-top:3px}
+  .tg i{color:#4ade80;font-style:normal;margin-left:6px}
+  .bar{height:26px;background:#1a1a1a;border:1px solid #333;margin:8px 0 4px}
+  .bar div{height:100%;background:linear-gradient(90deg,#ff3b3b,#facc15,#4ade80);transition:width .3s}
+  .big{font-size:42px;font-weight:700}
+  .btn{background:#151515;border:1px solid #555;color:#eee;padding:10px 14px;cursor:pointer;margin:4px 6px 4px 0}
+  .btn:hover{border-color:#fff}
+  .btn.red{border-color:#a33;color:#f66}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{padding:7px 6px;border-bottom:1px solid #222;text-align:left}
+  th{color:#888;font-weight:400}
+  .best td{color:#facc15}
+  .note{color:#777;font-size:12px}
 </style>
 </head>
 <body>
 <div id="gate">[ НАЖМИ ]</div>
-<h1>У МЕНЯ <span>НИКОГДА</span> НЕ БЫЛО ОТНОШЕНИЙ<br>С САМОГО РОЖДЕНИЯ — УЖЕ</h1>
+<h1 id="h"></h1>
 <div class="timer" id="timer"></div>
 <button id="mute">звук: вкл</button>
 <audio id="a" src="chasy_009.mp3" loop preload="auto"></audio>
+
+<div id="ov"><div id="pn">
+  <button class="x" id="close">×</button>
+  <div id="login"><p>пароль</p><input id="pw" type="password" autocomplete="off" placeholder="••••••••"></div>
+  <div id="main"><div class="tabs" id="tabs"></div><div id="body"></div></div>
+</div></div>
+
 <script>
-// Старт отсчёта: сегодня (13.12.2026) = 13 лет и 80 дней  ->  24.09.2013 00:00
-const START = new Date(2013, 8, 24, 0, 0, 0, 0);
-const units = ["лет","дней","часов","минут","секунд","миллисекунд"];
-const t = document.getElementById("timer");
-const nums = units.map(u=>{
-  const c=document.createElement("div");c.className="cell";
-  c.innerHTML='<div class="num">0</div><div class="lbl">'+u+'</div>';
-  t.appendChild(c);return c.firstChild;
-});
+const PASS = "idontlikerelationship's";
+const CODE = "2013";
+const KEY = "timerSite.v1";
+const DEFAULT_START = new Date(2013, 8, 24).getTime(); // 13 лет и 80 дней на 13.12.2026
+const S = {s:1, m:60, h:3600, d:86400};
+
+// "название|описание|значение" ; значение = число + s/m/h/d
+const TIME_SECTIONS = [
+["I. Секунды, минуты и часы (Старт отсчёта)",[
+"Нулевая точка|1 секунда автономного существования|1s",
+"Первая минута|60 секунд непрерывного отсчёта|60s",
+"Десять минут|600 секунд без изменений статуса|600s",
+"Полчаса|30 минут автономности|30m",
+"Первый час|3 600 секунд чистой линии|1h",
+"Шесть часов|Четверть суток на таймере|6h",
+"Двенадцать часов|Половина первых суток пройдена|12h",
+"Восемнадцать часов|Три четверти дня в автономном режиме|18h"]],
+["II. Первые дни и недели (Разгон)",[
+"Первые сутки|24 часа непрерывного стажа|1d",
+"Двое суток|48 часов без отклонений от курса|2d",
+"Трое суток|72 часа чистого времени|3d",
+"Первая неделя|7 дней автономного пути|7d",
+"Десять дней|Первый двузначный рубеж в сутках|10d",
+"Две недели|14 дней стабильного отсчёта|14d",
+"Три недели|21 день непрерывной линии|21d",
+"Четыре недели|28 дней на счётчике|28d"]],
+["III. Месяцы и первый год (Формирование дистанции)",[
+"Первый месяц|30 дней автономного режима|30d",
+"Сорок дней|40 суток непрерывного времени|40d",
+"Пятьдесят дней|Половина первой сотни суток|50d",
+"Два месяца|60 дней стабильности|60d",
+"Три месяца|Один полный сезон (90 дней)|90d",
+"Первая сотня|100 дней непрерывного отсчёта|100d",
+"Четыре месяца|120 дней на таймере|120d",
+"Пять месяцев|150 дней автономности|150d",
+"Полгода|182 дня чистого времени|182d",
+"Двести дней|200 суток без единого сброса|200d",
+"Семь месяцев|210 дней дистанции|210d",
+"Восемь месяцев|240 дней непрерывного стажа|240d",
+"Девять месяцев|Три четверти первого года (270 дней)|270d",
+"Триста дней|300 суток на счётчике|300d",
+"Одиннадцать месяцев|330 дней автономного пути|330d",
+"Первый год|365 дней. Полный оборот планеты|365d"]],
+["IV. Детство и первые тысячи дней (От 1 года до 10 лет)",[
+"Четыреста дней|400 суток непрерывного режима|400d",
+"Полтора года|547 дней на таймере|547d",
+"Шестьсот дней|600 суток автономности|600d",
+"Два года|730 дней непрерывного стажа|730d",
+"Восемьсот дней|800 суток дистанции|800d",
+"Два с половиной года|912 дней чистого времени|912d",
+"Первая тысяча|1 000 дней без единого сброса|1000d",
+"Три года|1 095 дней автономного пути|1095d",
+"Тысяча двести дней|1 200 суток на счётчике|1200d",
+"Три с половиной года|1 277 дней непрерывности|1277d",
+"Четыре года|1 461 день (включая первый високосный)|1461d",
+"Полторы тысячи|1 500 дней стабильного отсчёта|1500d",
+"Пять лет|1 826 дней. Первая пятилетка|1826d",
+"Две тысячи дней|2 000 суток автономного стажа|2000d",
+"Шесть лет|2 191 день непрерывного пути|2191d",
+"Две с половиной тысячи|2 500 дней на таймере|2500d",
+"Семь лет|2 556 дней чистого времени|2556d",
+"Восемь лет|2 922 дня дистанции|2922d",
+"Три тысячи дней|3 000 суток без единого сбоя|3000d",
+"Девять лет|3 287 дней автономного режима|3287d",
+"Три с половиной тысячи|3 500 дней на счётчике|3500d",
+"Десять лет|3 652 дня. Первое полное десятилетие|3652d"]],
+["V. Текущий рубеж и подростковый период (От 10 до 18 лет)",[
+"Четыре тысячи дней|4 000 суток непрерывного времени|4000d",
+"Одиннадцать лет|4 017 дней автономного пути|4017d",
+"Двенадцать лет|4 383 дня стабильного стажа|4383d",
+"Четыре с половиной тысячи|4 500 дней на таймере|4500d",
+"Тринадцать лет|4 748 дней. Текущий годовой рубеж|4748d",
+"Сто тысяч часов|100 000 часов чистого времени (около 11,4 лет)|100000h",
+"Четыреста миллионов секунд|400 000 000 секунд непрерывности|400000000s",
+"Четырнадцать лет|5 113 дней автономности|5113d",
+"Пять тысяч дней|5 000 суток без сброса|5000d",
+"Пятнадцать лет|5 478 дней. Полтора десятилетия|5478d",
+"Пять с половиной тысяч|5 500 дней на счётчике|5500d",
+"Шестнадцать лет|5 844 дня непрерывной линии|5844d",
+"Шесть тысяч дней|6 000 суток чистого времени|6000d",
+"Семнадцать лет|6 209 дней автономного пути|6209d",
+"Шесть с половиной тысяч|6 500 дней дистанции|6500d",
+"Совершеннолетие (18 лет)|6 574 дня. Рубеж взрослой жизни|6574d"]],
+["VI. Взрослая дистанция (От 19 до 40 лет)",[
+"Девятнадцать лет|6 939 дней непрерывного стажа|6939d",
+"Семь тысяч дней|7 000 суток на таймере|7000d",
+"Двадцать лет|7 305 дней. Два полных десятилетия|7305d",
+"Семь с половиной тысяч|7 500 дней автономного режима|7500d",
+"Двадцать один год|7 670 дней чистого времени|7670d",
+"Восемь тысяч дней|8 000 суток без единого сброса|8000d",
+"Двадцать два года|8 035 дней непрерывности|8035d",
+"Двести тысяч часов|200 000 часов на счётчике (около 22,8 лет)|200000h",
+"Двадцать три года|8 400 дней автономного пути|8400d",
+"Двадцать четыре года|8 766 дней дистанции|8766d",
+"Девять тысяч дней|9 000 суток стабильного отсчёта|9000d",
+"Четверть века (25 лет)|9 131 день непрерывного стажа|9131d",
+"Двадцать семь лет|9 861 день чистого времени|9861d",
+"Десять тысяч дней|10 000 суток автономного существования|10000d",
+"Тридцать лет|10 957 дней. Три полных десятилетия|10957d",
+"Один миллиард секунд|1 000 000 000 секунд (около 31,7 года)|1000000000s",
+"Тридцать три года|12 053 дня на таймере|12053d",
+"Тридцать пять лет|12 783 дня непрерывного пути|12783d",
+"Тринадцать тысяч дней|13 000 суток автономности|13000d",
+"Сорок лет|14 610 дней. Четыре десятилетия чистого времени|14610d"]],
+["VII. Глубокий горизонт (От 45 до 100 лет)",[
+"Пятнадцать тысяч дней|15 000 суток на счётчике|15000d",
+"Сорок пять лет|16 436 дней непрерывной линии|16436d",
+"Полвека (50 лет)|18 262 дня. Пятьдесят лет автономного стажа|18262d",
+"Двадцать тысяч дней|20 000 суток без единого сброса|20000d",
+"Шестьдесят лет|21 915 дней чистого времени|21915d",
+"Два миллиарда секунд|2 000 000 000 секунд (около 63,4 лет)|2000000000s",
+"Двадцать пять тысяч дней|25 000 суток на таймере|25000d",
+"Семьдесят пять лет|27 393 дня. Три четверти века|27393d"]]
+];
+
+// [название, описание, (ключ авто-ачивки)]
+const MANUAL_SECTIONS = [
+["I. Полевые выходы (Офлайн)",[
+["Новый круг","Познакомиться вживую с новой компанией или человеком за пределами привычной школы."],
+["Разговор без экрана","Познакомиться с девчонкой в реале (на ивенте, в клубе, в поездке), а не через интернет."],
+["Вылазка вдвоем","Пойти погулять или сходить куда-то один на один с девчонкой, без компании и лишних свидетелей."],
+["Своя инициатива","Самому позвать кого-то куда-то выбраться, не дожидаясь, пока позовут тебя."],
+["Длинная дистанция","Провести целый день в движухе в новом городе или компании, ни разу не заскучав."]]],
+["II. Переход в лигу повыше (Коммуникация)",[
+["Первым в ЛС","Написать девчонке, которая реально нравится, первым и вывести диалог на живое общение."],
+["Без тормозов","Сказать человеку прямо, что он тебе симпатичен, без отмазок и перевода в шутку."],
+["Регулярный контакт","Общаться с кем-то близко на протяжении нескольких месяцев подряд без потери интереса."],
+["Смена статуса","Перевести общение из разряда «просто знакомые» во что-то более близкое."]]],
+["III. Режим на сайте (Фишки для кода)",[
+["Режим «В поиске»","Переключить статус на сайте с пассивного ожидания на активный.","search"],
+["Первая трещина в броне","Открыть на сайте скрытый прогресс-бар «Шансы на сброс таймера» и поднять его выше 50%.","crack"]]],
+["IV. Жизнь",[
+["Свой капитал","Накопить или заработать первую крупную сумму чисто своими силами."],
+["Топ-уровень в скилле","Дойти до высокого ранга, рейтинга или уровня мастерства в том, что тебе реально заходит (код, игра или спорт)."],
+["Своя территория","Полностью переехать в своё отдельное жильё и обустроить его с нуля."],
+["Смена локации","Пожить или поучиться в другом городе или стране на свой выбор."],
+["Проект с аудиторией","Сделать игру, сайт или канал, который реально зацепит тысячи людей."],
+["Физический пик","Выйти на лучшую форму в жизни, когда самому в зеркало смотреть в кайф."]]]
+];
+
+const SLIDERS = [
+ ["Плотность своих людей на районе","Сколько вокруг адекватных ровесников с общим вайбом и языком (глухо — 5%, переехал в движуху — вверх)"],
+ ["Активность в реале","Как часто вылезаешь на тусовки, клубы по интересам, секции, прогулки вне привычного маршрута"],
+ ["Новые лица в окружении","Появляются ли новые люди за последний месяц или состав не меняется"],
+ ["Внешний вид и форма","Доволен ли стилем, формой и тем, как выглядишь"],
+ ["Свободное время и фокус","Сколько ресурса остаётся на общение, а не уходит на катки, код и учёбу"],
+ ["Социальный скилл / настрой","Насколько в кайф сейчас знакомиться и держать диалог («не трогайте меня» — ноль)"]
+];
+const TOGGLES = [
+ ["Есть кто-то на примете","Появился человек, с которым реально интересно общаться",15],
+ ["Регулярные переписки / созвоны","Общаетесь почти каждый день, а не раз в полгода",15],
+ ["Инициатива с твоей стороны","Сам зовёшь гулять, пишешь первым, не сидишь в глухой обороне",20],
+ ["Встречи один на один","Уже выходили куда-то вдвоём без лишней компании",25]
+];
+
+const TIME_ACH = TIME_SECTIONS.map(([title,items],si)=>({title,list:items.map((s,i)=>{
+  const [t,d,v]=s.split("|"); const need=parseInt(v)*S[v.slice(-1)];
+  return {id:"t"+si+"_"+i,title:t,desc:d,need};
+}).sort((a,b)=>a.need-b.need)}));
+const MAN_ACH = MANUAL_SECTIONS.map(([title,items],si)=>({title,list:items.map((x,i)=>
+  ({id:"m"+si+"_"+i,title:x[0],desc:x[1],auto:x[2]||null}))}));
+
+/* ================= состояние ================= */
+const defaults=()=>({start:DEFAULT_START,mode:"single",relStart:null,records:[],ach:{},
+  sliders:[10,10,10,10,10,10],toggles:[0,0,0,0],status:"wait"});
+let st;
+try{st=Object.assign(defaults(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){st=defaults();}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const chance=()=>{
+  const avg=st.sliders.reduce((a,b)=>a+b,0)/st.sliders.length;
+  const tg=st.toggles.reduce((a,v,i)=>a+(v?TOGGLES[i][2]:0),0);
+  return Math.min(100,Math.round(avg*0.25+tg));
+};
+
+/* ================= таймер ================= */
+function calDiff(a,b){
+  if(b<a)b=a;
+  const A=new Date(a), add=n=>{const d=new Date(a);d.setFullYear(A.getFullYear()+n);return d.getTime();};
+  let y=new Date(b).getFullYear()-A.getFullYear();
+  let an=add(y); if(an>b){y--;an=add(y);}
+  let ms=b-an;
+  const d=Math.floor(ms/864e5);ms-=d*864e5;
+  const h=Math.floor(ms/36e5);ms-=h*36e5;
+  const m=Math.floor(ms/6e4);ms-=m*6e4;
+  const s=Math.floor(ms/1e3);ms-=s*1e3;
+  return [y,d,h,m,s,ms];
+}
+const units=["лет","дней","часов","минут","секунд","миллисекунд"];
+const tEl=document.getElementById("timer");
+const nums=units.map(u=>{const c=document.createElement("div");c.className="cell";
+  c.innerHTML='<div class="num">0</div><div class="lbl">'+u+'</div>';tEl.appendChild(c);return c.firstChild;});
+function renderHeader(){
+  document.body.classList.toggle("rel",st.mode==="relationship");
+  document.getElementById("h").innerHTML =
+    st.mode==="relationship" ? 'Я <span>В ОТНОШЕНИЯХ</span><br>УЖЕ' :
+    st.records.length ? 'Я СНОВА <span>БЕЗ ОТНОШЕНИЙ</span><br>УЖЕ' :
+    'У МЕНЯ <span>НИКОГДА</span> НЕ БЫЛО ОТНОШЕНИЙ<br>С САМОГО РОЖДЕНИЯ — УЖЕ';
+}
 function tick(){
-  const now = new Date();
-  let y = now.getFullYear()-START.getFullYear();
-  let anchor = new Date(START); anchor.setFullYear(START.getFullYear()+y);
-  if(anchor>now){y--;anchor=new Date(START);anchor.setFullYear(START.getFullYear()+y);}
-  let ms = now-anchor;
-  const d=Math.floor(ms/864e5); ms-=d*864e5;
-  const h=Math.floor(ms/36e5); ms-=h*36e5;
-  const m=Math.floor(ms/6e4); ms-=m*6e4;
-  const s=Math.floor(ms/1e3); ms-=s*1e3;
-  const v=[y,d,h,m,s,String(ms).padStart(3,"0")];
-  v.forEach((x,i)=>{const str=String(x);if(nums[i].textContent!==str)nums[i].textContent=str;});
+  const ref=st.mode==="relationship"?st.relStart:st.start;
+  const v=calDiff(ref,Date.now()); v[5]=String(v[5]).padStart(3,"0");
+  v.forEach((x,i)=>{const s=String(x);if(nums[i].textContent!==s)nums[i].textContent=s;});
   requestAnimationFrame(tick);
 }
-tick();
+renderHeader();tick();
 
-const a=document.getElementById("a"), gate=document.getElementById("gate"), mute=document.getElementById("mute");
+/* ================= звук ================= */
+const a=document.getElementById("a"),gate=document.getElementById("gate"),mute=document.getElementById("mute");
 gate.onclick=()=>{gate.remove();a.play().catch(()=>{});};
 mute.onclick=()=>{a.muted=!a.muted;mute.textContent="звук: "+(a.muted?"выкл":"вкл");};
+
+/* ================= секретная панель ================= */
+const ov=document.getElementById("ov"),login=document.getElementById("login"),
+      pw=document.getElementById("pw"),main=document.getElementById("main"),
+      tabsEl=document.getElementById("tabs"),bodyEl=document.getElementById("body");
+let unlocked=false,tab="ach",seq=0,timer1=null;
+
+addEventListener("keydown",e=>{
+  if(ov.classList.contains("on")||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key===CODE[seq]){seq++;if(seq===CODE.length){seq=0;openPanel();}}
+  else seq=(e.key===CODE[0])?1:0;
+});
+function openPanel(){
+  ov.classList.add("on");
+  main.style.display="none";login.style.display="block";login.classList.remove("bad");pw.value="";
+  setTimeout(()=>pw.focus(),30);
+}
+function closePanel(){ov.classList.remove("on");clearInterval(timer1);unlocked=false;}
+document.getElementById("close").onclick=closePanel;
+ov.addEventListener("mousedown",e=>{if(e.target===ov)closePanel();});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))closePanel();});
+pw.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  if(pw.value===PASS){unlocked=true;showMain();}
+  else{login.classList.remove("bad");void login.offsetWidth;login.classList.add("bad");pw.select();}
+});
+function showMain(){
+  login.style.display="none";main.style.display="flex";render();
+  clearInterval(timer1);timer1=setInterval(()=>{if(tab==="ach"||tab==="rec")render(true);},1000);
+}
+const TABS=[["ach","Ачивки"],["chance","Шансы"],["rec","Прошлые рекорды"],["ctl","Управление"]];
+
+function bestMs(){
+  let b=0;st.records.forEach(r=>{b=Math.max(b,r.end-r.start);});
+  if(st.mode==="single")b=Math.max(b,Date.now()-st.start);
+  return b;
+}
+function checkAuto(){
+  let ch=false;
+  if(st.status==="search"&&!st.ach.search){st.ach.search=1;ch=true;}
+  if(chance()>50&&!st.ach.crack){st.ach.crack=1;ch=true;}
+  if(ch)save();
+}
+function fmtRange(a,b){
+  const [y,d,h,m,s]=calDiff(a,b);
+  return `${y} лет, ${d} дн, ${h}ч ${m}м ${s}с`;
+}
+const fdate=t=>new Date(t).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"});
+
+function render(soft){
+  if(soft&&bodyEl.contains(document.activeElement)&&document.activeElement.type==="range")return;
+  checkAuto();
+  tabsEl.innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${k===tab?"on":""}">${n}</button>`).join("");
+  const sc=bodyEl.scrollTop;
+  bodyEl.innerHTML = tab==="ach"?renderAch():tab==="chance"?renderChance():tab==="rec"?renderRec():renderCtl();
+  bodyEl.scrollTop=sc;
+}
+function renderAch(){
+  const best=bestMs()/1000;
+  let total=0,done=0;
+  const row=(id,title,desc,on,dis,tag)=>`<label class="ach ${on?"done":""}"><input type="checkbox" data-id="${id}" ${on?"checked":""} ${dis?"disabled":""}><span><b>${title}</b><small>${desc}</small></span><span class="tag">${tag}</span></label>`;
+  let tHtml="",mHtml="";
+  TIME_ACH.forEach(sec=>{
+    tHtml+=`<h3>${sec.title}</h3>`;
+    sec.list.forEach(x=>{total++;const on=best>=x.need;if(on)done++;tHtml+=row(x.id,x.title,x.desc,on,true,"авто · время");});
+  });
+  MAN_ACH.forEach(sec=>{
+    mHtml+=`<h3>${sec.title}</h3>`;
+    sec.list.forEach(x=>{total++;const on=!!st.ach[x.auto||x.id];if(on)done++;
+      mHtml+=row(x.id,x.title,x.desc,on,!!x.auto,x.auto?"авто · сайт":"вручную");});
+  });
+  return `<div class="sum">Получено: <b>${done} / ${total}</b> · ачивки по времени считаются по лучшему рекорду</div>${mHtml}${tHtml}`;
+}
+function sliderRow(i){
+  const s=SLIDERS[i];
+  return `<div class="row"><label><span>${s[0]}</span><b>${st.sliders[i]}%</b></label><input type="range" min="0" max="100" value="${st.sliders[i]}" data-s="${i}"><div class="note">${s[1]}</div></div>`;
+}
+function renderChance(){
+  const c=chance();
+  const tg=TOGGLES.map((t,i)=>`<label class="tg"><input type="checkbox" data-g="${i}" ${st.toggles[i]?"checked":""}><span><b>${t[0]}</b><i>+${t[2]}%</i><br><small class="note">${t[1]}</small></span></label>`).join("");
+  return `<h3>Шансы на сброс таймера</h3><div class="big">${c}%</div><div class="bar"><div style="width:${c}%"></div></div>
+  <div class="note">ползунки дают до 25%, триггеры — до +75%</div>
+  <h3>Окружение</h3>${[0,1,2].map(sliderRow).join("")}
+  <h3>Личная прокачка и ресурс</h3>${[3,4,5].map(sliderRow).join("")}
+  <h3>Триггеры</h3>${tg}`;
+}
+function renderRec(){
+  const all=st.records.map(r=>({...r}));
+  if(st.mode==="single")all.push({start:st.start,end:Date.now(),cur:1});
+  if(!all.length)return '<div class="note">Пока пусто.</div>';
+  const max=Math.max(...all.map(r=>r.end-r.start));
+  const rows=all.sort((x,y)=>(y.end-y.start)-(x.end-x.start)).map(r=>`<tr class="${r.end-r.start===max?"best":""}"><td>${fmtRange(r.start,r.end)}${r.cur?" · идёт сейчас":""}</td><td>${fdate(r.start)}</td><td>${r.cur?"—":fdate(r.end)}</td></tr>`).join("");
+  return `<table><tr><th>Длительность</th><th>Старт</th><th>Конец</th></tr>${rows}</table>`;
+}
+function renderCtl(){
+  const rel=st.mode==="relationship";
+  return `<h3>Статус на сайте</h3>
+  <button class="btn" data-act="status">${st.status==="search"?"Статус: В ПОИСКЕ → вернуть ожидание":"Статус: ожидание → включить «В поиске»"}</button>
+  <h3>Таймер</h3>
+  ${rel?`<button class="btn" data-act="single">Расстались — начать новый отсчёт</button>`:
+  `<button class="btn" data-act="rel">Я в отношениях (рекорд сохранится)</button>
+   <button class="btn red" data-act="reset">Просто сбросить таймер (рекорд сохранится)</button>`}
+  <div class="note">Текущий отсчёт: с ${fdate(rel?st.relStart:st.start)}</div>
+  <h3>Опасная зона</h3><button class="btn red" data-act="wipe">Стереть все данные</button>`;
+}
+function endStreak(){st.records.push({start:st.start,end:Date.now()});}
+bodyEl.addEventListener("click",e=>{
+  const act=e.target.dataset&&e.target.dataset.act;if(!act)return;
+  if(act==="status")st.status=st.status==="search"?"wait":"search";
+  else if(act==="rel"){if(!confirm("Сохранить рекорд и перейти в режим «в отношениях»?"))return;endStreak();st.mode="relationship";st.relStart=Date.now();}
+  else if(act==="reset"){if(!confirm("Сбросить таймер? Рекорд сохранится."))return;endStreak();st.start=Date.now();}
+  else if(act==="single"){st.mode="single";st.start=Date.now();st.relStart=null;}
+  else if(act==="wipe"){if(!confirm("Стереть ВСЁ, включая рекорды?"))return;st=defaults();}
+  save();renderHeader();render();
+});
+bodyEl.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.id){const m=MAN_ACH.flatMap(s=>s.list).find(x=>x.id===t.dataset.id);if(m&&!m.auto)st.ach[m.id]=t.checked?1:0;}
+  else if(t.dataset.g!==undefined)st.toggles[+t.dataset.g]=t.checked?1:0;
+  save();render();
+});
+bodyEl.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.s!==undefined){st.sliders[+t.dataset.s]=+t.value;save();
+    t.parentNode.querySelector("b").textContent=t.value+"%";
+    const c=chance();bodyEl.querySelector(".big").textContent=c+"%";bodyEl.querySelector(".bar div").style.width=c+"%";
+    checkAuto();}
+});
+tabsEl.addEventListener("click",e=>{if(e.target.dataset.t){tab=e.target.dataset.t;render();}});
 </script>
 </body>
 </html>
